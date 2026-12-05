@@ -15,6 +15,7 @@ along with this program; see the file COPYING. If not, see
 <http://www.gnu.org/licenses/>.  */
 
 #include <dlfcn.h>
+#include <errno.h>
 
 
 /**
@@ -25,6 +26,7 @@ __attribute__((weak)) int   __dladdr(const void*, Dl_info*);
 __attribute__((weak)) void* __dlsym(void*, const char*);
 __attribute__((weak)) int   __dlclose(void*);
 __attribute__((weak)) char* __dlerror(void);
+__attribute__((weak)) int   __dlinfo(void*, int, void*);
 
 
 void*
@@ -70,4 +72,15 @@ dlerror(void) {
   }
 
   return 0;
+}
+
+
+int
+dlinfo(void *handle, int request, void *arg) {
+  if(__dlinfo) {
+    return __dlinfo(handle, request, arg);
+  }
+
+  errno = ENOSYS;
+  return -1;
 }
